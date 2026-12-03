@@ -21,7 +21,7 @@ require_once 'Komfortkasse_Order.php';
 class Komfortkasse
 {
 
-    const PLUGIN_VER = '1.10.8';
+    const PLUGIN_VER = '1.10.9';
 
     const MAXLEN_SSL = 117;
 
@@ -164,7 +164,8 @@ class Komfortkasse
         // Set access code.
         $hashed = call_user_func('md5', Komfortkasse_Config::getRequestParameter('accesscode'));
         if ($hashed != Komfortkasse_Config::getRequestParameter('accesscode_hash')) {
-            $ret .= ('MD5 Hashes do not match! Shop ' . $hashed . ' given ' . Komfortkasse_Config::getRequestParameter('accesscode_hash'));
+            // don't echo the request parameter back (reflected XSS)
+            $ret .= ('MD5 Hashes do not match! Shop ' . $hashed);
             return Komfortkasse_Config::output($ret);
         }
 

@@ -6,7 +6,7 @@
  * @author Komfortkasse Integration Team
  * @copyright 2018-2023 LTC Information Services GmbH
  * @license https://creativecommons.org/licenses/by/3.0
- * @version 1.10.6-prestashop */
+ * @version 1.10.9-prestashop */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -137,6 +137,11 @@ class Komfortkasse_Config
     // end getVersion()
     public static function output($s)
     {
+        // plain text, so request values in messages are never rendered as HTML
+        if (! headers_sent()) {
+            header('Content-Type: text/plain; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+        }
         echo $s;
     }
 
