@@ -21,7 +21,7 @@ require_once 'Komfortkasse_Order.php';
 class Komfortkasse
 {
 
-    const PLUGIN_VER = '1.10.9';
+    const PLUGIN_VER = '1.10.10';
 
     const MAXLEN_SSL = 117;
 
@@ -151,10 +151,20 @@ class Komfortkasse
 
         $ret .= 'accesskey:';
 
-        $subshops = str_replace(' ', '', Komfortkasse_Config::getRequestParameter('s'));
+        $subshops = Komfortkasse_Config::getRequestParameter('s');
+        if (! is_string($subshops)) {
+            $ret .= 'Invalid subshop!';
+            return Komfortkasse_Config::output($ret);
+        }
+        $subshops = str_replace(' ', '', $subshops);
         $orders_store_id = $subshops ? array() : null;
         if ($subshops) {
             foreach (explode(',', $subshops) as $subshop) {
+                // only existing shops, so the code is written to a shop that check() reads it from
+                if (! Komfortkasse_Config::isValidStoreId($subshop)) {
+                    $ret .= 'Unknown subshop!';
+                    return Komfortkasse_Config::output($ret);
+                }
                 $order_store_id = array();
                 $order_store_id['store_id'] = $subshop;
                 $orders_store_id[] = $order_store_id;
@@ -169,22 +179,19 @@ class Komfortkasse
             return Komfortkasse_Config::output($ret);
         }
 
-        if ($subshops) {
-            foreach ($orders_store_id as $order_store_id) {
-                $current = Komfortkasse_Config::getConfig(Komfortkasse_Config::accesscode, $order_store_id);
-                if ($current != '' && $current !== 'undefined' && $current != $hashed) {
-                    $ret .= ('Access Code already set for subshop ' . $order_store_id['store_id'] . '! Shop ' . $current . ', given (hash) ' . $hashed);
-                    return Komfortkasse_Config::output($ret);
-                }
-            }
-            foreach ($orders_store_id as $order_store_id)
-                Komfortkasse_Config::setConfig(Komfortkasse_Config::accesscode, $hashed, $order_store_id);
-        } else {
-            $current = Komfortkasse_Config::getConfig(Komfortkasse_Config::accesscode);
+        // Refuse if any shop (or the global/group configuration) already has another code, not
+        // only the shops of this request: order reads and updates are not limited to one shop,
+        // so pairing a still unpaired shop would give access to the orders of all shops.
+        foreach (Komfortkasse_Config::getConfigAllShops(Komfortkasse_Config::accesscode) as $current) {
             if ($current != '' && $current !== 'undefined' && $current != $hashed) {
                 $ret .= ('Access Code already set! Shop ' . $current . ', given (hash) ' . $hashed);
                 return Komfortkasse_Config::output($ret);
             }
+        }
+        if ($subshops) {
+            foreach ($orders_store_id as $order_store_id)
+                Komfortkasse_Config::setConfig(Komfortkasse_Config::accesscode, $hashed, $order_store_id);
+        } else {
             Komfortkasse_Config::setConfig(Komfortkasse_Config::accesscode, $hashed);
         }
 
@@ -223,9 +230,10 @@ class Komfortkasse
             $kpriv = Komfortkasse_Config::getRequestParameter('privateKey');
             $kpub = Komfortkasse_Config::getRequestParameter('publicKey');
             if ($subshops) {
-                foreach ($orders_store_id as $order_store_id)
+                foreach ($orders_store_id as $order_store_id) {
                     Komfortkasse_Config::setConfig(Komfortkasse_Config::privatekey, $kpriv, $order_store_id);
-                Komfortkasse_Config::setConfig(Komfortkasse_Config::publickey, $kpub, $order_store_id);
+                    Komfortkasse_Config::setConfig(Komfortkasse_Config::publickey, $kpub, $order_store_id);
+                }
             } else {
                 Komfortkasse_Config::setConfig(Komfortkasse_Config::privatekey, $kpriv);
                 Komfortkasse_Config::setConfig(Komfortkasse_Config::publickey, $kpub);

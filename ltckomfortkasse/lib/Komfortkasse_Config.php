@@ -6,7 +6,7 @@
  * @author Komfortkasse Integration Team
  * @copyright 2018-2023 LTC Information Services GmbH
  * @license https://creativecommons.org/licenses/by/3.0
- * @version 1.10.9-prestashop */
+ * @version 1.10.10-prestashop */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -63,15 +63,66 @@ class Komfortkasse_Config
      *            Constant Key
      * @param string $value
      *            Value
+     * @param array $order
+     *            optional, array('store_id' => shop ID) to write the value of that shop
      *
      * @return void
      */
-    public static function setConfig($constantKey, $value)
+    public static function setConfig($constantKey, $value, $order = null)
     {
-        Configuration::updateValue($constantKey, $value);
+        if ($order != null && array_key_exists('store_id', $order) && Shop::isFeatureActive()) {
+            // write the same shop row getConfig() reads for this store_id
+            $id_shop = (int) $order['store_id'];
+            Configuration::updateValue($constantKey, $value, false, (int) Shop::getGroupFromShop($id_shop), $id_shop);
+        } else {
+            Configuration::updateValue($constantKey, $value);
+        }
     }
 
     // end setConfig()
+
+    /**
+     * Whether a store ID (request parameter s) is an existing shop.
+     * Without multistore every store ID reads and writes the global configuration.
+     *
+     * @param string $storeId
+     *
+     * @return bool
+     */
+    public static function isValidStoreId($storeId)
+    {
+        if (! Shop::isFeatureActive()) {
+            return true;
+        }
+        return preg_match('/^[1-9][0-9]*$/', (string) $storeId) === 1 && Shop::getShop((int) $storeId) !== false;
+    }
+
+    /**
+     * All values a configuration key has in this installation: the global value and, with
+     * multistore, the value of every shop group and every shop (with PrestaShop's fallback).
+     *
+     * @param string $constantKey
+     *
+     * @return array
+     */
+    public static function getConfigAllShops($constantKey)
+    {
+        $values = array(
+            Configuration::getGlobalValue($constantKey)
+        );
+        if (Shop::isFeatureActive()) {
+            $groups = array();
+            foreach (array_keys(Shop::getShops(false)) as $id_shop) {
+                $id_group = (int) Shop::getGroupFromShop($id_shop);
+                $groups[$id_group] = $id_group;
+                $values[] = Configuration::get($constantKey, null, $id_group, (int) $id_shop);
+            }
+            foreach ($groups as $id_group) {
+                $values[] = Configuration::get($constantKey, null, $id_group, 0);
+            }
+        }
+        return $values;
+    }
 
     /**
      * Get Config.
