@@ -54,7 +54,7 @@ Komfortkasse versendet außerdem Zahlungserinnerungen an Käufer, behandelt Teil
 - Ein Bankkonto, das Sie mit Komfortkasse verbinden ([unterstützte Banken](https://komfortkasse.eu/banken/)), oder ein integriertes Bankkonto von Komfortkasse
 - Ein aktives Zahlungsmodul je genutzter Zahlungsart, für Vorkasse in der Regel „Banküberweisung“. Für Kauf auf Rechnung bringt PrestaShop standardmäßig kein Zahlungsmodul mit; dafür ist ein zusätzliches Modul nötig.
 - Empfohlen: PHP mit den Erweiterungen OpenSSL und cURL, für die Verschlüsselung und für die Echtzeit-Übertragung per HTTPS
-- Die Adresse `<Shop-URL>/modules/ltckomfortkasse/lib/callback.php` muss für Komfortkasse aus dem Internet erreichbar sein, zum Verbinden per HTTPS mit gültigem Zertifikat und ohne Weiterleitung. Maßgeblich ist die SSL-Domain des Standard-Shops; SSL muss in PrestaShop aktiviert sein (Shop-Parameter → Allgemein).
+- Die Adresse `<Shop-URL>/modules/ltckomfortkasse/lib/callback.php` muss für Komfortkasse aus dem Internet erreichbar sein, zum Verbinden per HTTPS mit gültigem Zertifikat und ohne Weiterleitung. Maßgeblich ist die SSL-Domain des Standard-Shops; SSL muss in PrestaShop aktiviert sein (Shop-Einstellungen → Allgemein).
 
 ## Installation in PrestaShop
 

@@ -69,5 +69,5 @@ $_MODULE['<{ltckomfortkasse}prestashop>connect_button_8941a5710427e4d5d48a277a91
 $_MODULE['<{ltckomfortkasse}prestashop>connect_form_7f1bb7b76ec1e64c5a72db2fa3ebf52c'] = 'Mit Komfortkasse verbinden';
 $_MODULE['<{ltckomfortkasse}prestashop>connect_form_adddca143f765e97c8d05afb4f4d8e9c'] = 'Sie werden zu Komfortkasse weitergeleitet. Melden Sie sich dort an und bestätigen Sie die Verbindung.';
 $_MODULE['<{ltckomfortkasse}prestashop>connect_form_ac219710a489b3d21a2be1397ecdc0c4'] = 'Weiter zu Komfortkasse';
-$_MODULE['<{ltckomfortkasse}prestashop>connect_form_cd039ce61da1c54391f0b6428c7bd429'] = 'Der Shop kann nicht verbunden werden, weil SSL für seine Adresse nicht aktiviert ist (%s). Aktivieren Sie SSL unter Shop-Parameter > Allgemein.';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_form_cd039ce61da1c54391f0b6428c7bd429'] = 'Der Shop kann nicht verbunden werden, weil SSL für seine Adresse nicht aktiviert ist (%s). Aktivieren Sie SSL unter Shop-Einstellungen > Allgemein.';
 $_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_5a5286e04f1dfab3097e475a05e0313f'] = 'Der Link ist ungültig. Bitte klicken Sie erneut auf den Button.';
