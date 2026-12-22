@@ -58,3 +58,16 @@ $_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_6eb9040e470e8018db394832a
 $_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_a735edd96746c7f5f0f2ff1e189880f3'] = 'Schlüssel zur Entschlüsselung der Daten die von Komfortkasse empfangen werden. Nicht ändern! Wird automatisch von Komfortkasse gesetzt';
 $_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_c9cc8cce247e49bae79f15173ce97354'] = 'Speichern';
 $_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_630f6dc397fe74e52d5189e2c80f282b'] = 'Zurück zur Liste';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_c2cc7082a89c1ad6631a2f66af5f00c0'] = 'Verbindung';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_2ec0d16e4ca169baedb9b2d50ec5c6d7'] = 'Verbunden';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_7b277018e43d41bc445731092b91547d'] = 'Nicht verbunden';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_880b8461cba2e295e1828be8d6eedb0a'] = 'Neu verbinden';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_7f1bb7b76ec1e64c5a72db2fa3ebf52c'] = 'Mit Komfortkasse verbinden';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_3050c366e06f472b42025cbb96fe48cb'] = 'Sie melden sich bei Komfortkasse an und bestätigen die Verbindung. Danach füllt Komfortkasse die Verbindungsfelder am Ende der Einstellungen.';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_cd896d0f28abd729ff8a1426242c3a06'] = 'Neu verbinden ersetzt die bestehende Verbindung dieser PrestaShop-Installation, auch wenn sie zu einem anderen Komfortkasse-Shop oder -Konto gehört.';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_button_8941a5710427e4d5d48a277a91e3e8c6'] = 'Die Verbindung gilt für alle Shops dieser Installation. Komfortkasse ruft das Modul über die Adresse des Standard-Shops auf.';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_form_7f1bb7b76ec1e64c5a72db2fa3ebf52c'] = 'Mit Komfortkasse verbinden';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_form_adddca143f765e97c8d05afb4f4d8e9c'] = 'Sie werden zu Komfortkasse weitergeleitet. Melden Sie sich dort an und bestätigen Sie die Verbindung.';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_form_ac219710a489b3d21a2be1397ecdc0c4'] = 'Weiter zu Komfortkasse';
+$_MODULE['<{ltckomfortkasse}prestashop>connect_form_cd039ce61da1c54391f0b6428c7bd429'] = 'Der Shop kann nicht verbunden werden, weil SSL für seine Adresse nicht aktiviert ist (%s). Aktivieren Sie SSL unter Shop-Parameter > Allgemein.';
+$_MODULE['<{ltckomfortkasse}prestashop>ltckomfortkasse_5a5286e04f1dfab3097e475a05e0313f'] = 'Der Link ist ungültig. Bitte klicken Sie erneut auf den Button.';

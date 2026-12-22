@@ -26,7 +26,7 @@ class LtcKomfortkasse extends Module
     {
         $this->name = 'ltckomfortkasse';
         $this->tab = 'payments_gateways';
-        $this->version = '1.10.10';
+        $this->version = '1.11.0';
         $this->author = 'Komfortkasse';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = array(
@@ -49,15 +49,100 @@ class LtcKomfortkasse extends Module
         require_once 'lib/Komfortkasse_Config.php';
 
         $output = null;
+        $connect = Tools::getValue('kkconnect');
+        if ($connect) {
+            if (is_string($connect) && hash_equals($this->getConnectToken(), $connect) && $this->getPermission('configure')) {
+                // ends the request
+                $this->sendConnectPage();
+            }
+            $output .= $this->displayError($this->l('The link is not valid. Click the button again.'));
+        }
+
+        // The connection fields (encryption, access code, API key, keys) are only shown, never saved from the form:
+        // only init sets them. A form opened before connecting would otherwise write the old values back.
         if (Tools::isSubmit('submit' . $this->name)) {
-            if (Configuration::updateValue(Komfortkasse_Config::ordernumbers, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::ordernumbers)) && Configuration::updateValue(Komfortkasse_Config::activate_export, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::activate_export)) && Configuration::updateValue(Komfortkasse_Config::activate_update, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::activate_update)) && Configuration::updateValue(Komfortkasse_Config::payment_methods, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods))) && Configuration::updateValue(Komfortkasse_Config::status_open, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open))) && Configuration::updateValue(Komfortkasse_Config::status_paid, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled)) && Configuration::updateValue(Komfortkasse_Config::payment_methods_invoice, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods_invoice))) && Configuration::updateValue(Komfortkasse_Config::status_open_invoice, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open_invoice))) && Configuration::updateValue(Komfortkasse_Config::status_paid_invoice, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid_invoice)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled_invoice, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled_invoice)) && Configuration::updateValue(Komfortkasse_Config::payment_methods_cod, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods_cod))) && Configuration::updateValue(Komfortkasse_Config::status_open_cod, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open_cod))) && Configuration::updateValue(Komfortkasse_Config::status_paid_cod, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid_cod)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled_cod, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled_cod)) && Configuration::updateValue(Komfortkasse_Config::encryption, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::encryption)) && Configuration::updateValue(Komfortkasse_Config::accesscode, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::accesscode)) && Configuration::updateValue(Komfortkasse_Config::apikey, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::apikey)) && Configuration::updateValue(Komfortkasse_Config::publickey, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::publickey)) && Configuration::updateValue(Komfortkasse_Config::privatekey, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::privatekey))) {
+            if (Configuration::updateValue(Komfortkasse_Config::ordernumbers, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::ordernumbers)) && Configuration::updateValue(Komfortkasse_Config::activate_export, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::activate_export)) && Configuration::updateValue(Komfortkasse_Config::activate_update, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::activate_update)) && Configuration::updateValue(Komfortkasse_Config::payment_methods, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods))) && Configuration::updateValue(Komfortkasse_Config::status_open, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open))) && Configuration::updateValue(Komfortkasse_Config::status_paid, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled)) && Configuration::updateValue(Komfortkasse_Config::payment_methods_invoice, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods_invoice))) && Configuration::updateValue(Komfortkasse_Config::status_open_invoice, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open_invoice))) && Configuration::updateValue(Komfortkasse_Config::status_paid_invoice, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid_invoice)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled_invoice, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled_invoice)) && Configuration::updateValue(Komfortkasse_Config::payment_methods_cod, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::payment_methods_cod))) && Configuration::updateValue(Komfortkasse_Config::status_open_cod, implode(',', (array) Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_open_cod))) && Configuration::updateValue(Komfortkasse_Config::status_paid_cod, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_paid_cod)) && Configuration::updateValue(Komfortkasse_Config::status_cancelled_cod, Komfortkasse_Config::getRequestParameter(Komfortkasse_Config::status_cancelled_cod))) {
                 $output .= $this->displayConfirmation($this->l('Settings updated'));
             } else {
                 $output .= $this->displayConfirmation($this->l('Error'));
             }
         }
 
-        return $output . $this->displayForm();
+        return $output . $this->displayConnectButton() . $this->displayForm();
+    }
+
+    /**
+     * Connection status and "Connect with Komfortkasse" button, above the settings.
+     *
+     * @return string
+     */
+    private function displayConnectButton()
+    {
+        // root-relative: PrestaShop 9 shows this page under a Symfony route, where a relative link would not resolve
+        // to the back office folder (PrestaShop 9 sends the legacy URL on to its configure route, parameters included)
+        $connectUrl = __PS_BASE_URI__ . basename(_PS_ADMIN_DIR_) . '/index.php?controller=AdminModules&configure=' . $this->name . '&kkconnect=' . $this->getConnectToken() . '&token=' . Tools::getAdminTokenLite('AdminModules');
+        $this->context->smarty->assign(array(
+            'kk_connected' => Komfortkasse_Config::hasAccessCode(),
+            'kk_multistore' => Shop::isFeatureActive(),
+            'kk_connect_url' => $connectUrl
+        ));
+        return $this->context->smarty->fetch($this->local_path . 'views/templates/admin/connect_button.tpl');
+    }
+
+    /**
+     * Token of the connect link, per employee. PrestaShop's own URL token is not enough: PrestaShop 9 forwards
+     * a back office link to the module page with a new token of its own, even if the link had no valid token.
+     *
+     * @return string
+     */
+    private function getConnectToken()
+    {
+        return hash_hmac('sha256', 'ltckomfortkasse-connect|' . (int) $this->context->employee->id, _COOKIE_KEY_);
+    }
+
+    /**
+     * Creates a one-time pairing token and sends it to Komfortkasse with a form that submits itself.
+     * The token proves that the connection was started in the back office. The connection applies to
+     * the whole installation; Komfortkasse calls the module through the address of the default shop.
+     *
+     * @return void
+     */
+    private function sendConnectPage()
+    {
+        require_once 'lib/Komfortkasse.php';
+
+        $shop = new Shop((int) Configuration::get('PS_SHOP_DEFAULT'));
+        $ssl = (bool) Configuration::get('PS_SSL_ENABLED', null, (int) $shop->id_shop_group, (int) $shop->id) && $shop->domain_ssl;
+        $shopUrl = ($ssl ? 'https://' . $shop->domain_ssl : 'http://' . $shop->domain) . $shop->getBaseURI();
+
+        $fields = array();
+        if ($ssl) {
+            $fields = array(
+                'pairingtoken' => Komfortkasse_Config::createPairingToken(),
+                'shopurl' => $shopUrl,
+                'shopsystem' => 'prestashop',
+                'pluginversion' => Komfortkasse::PLUGIN_VER,
+                'shopname' => (string) Configuration::get('PS_SHOP_NAME', null, (int) $shop->id_shop_group, (int) $shop->id)
+            );
+        }
+
+        $this->context->smarty->assign(array(
+            'kk_action' => Komfortkasse_Config::CONNECT_URL,
+            'kk_fields' => $fields,
+            'kk_shop_url' => $shopUrl
+        ));
+        $html = $this->context->smarty->fetch($this->local_path . 'views/templates/admin/connect_form.tpl');
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: text/html; charset=utf-8');
+        // do not send the address of the back office to Komfortkasse, do not keep the token
+        header('Referrer-Policy: no-referrer');
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        echo $html;
+        exit;
     }
 
     public function displayForm()
@@ -336,6 +421,7 @@ class LtcKomfortkasse extends Module
                     'desc' => $this->l('Encryption technology. Do not change! Is set automatically by komfortkasse'),
                     'name' => Komfortkasse_Config::encryption,
                     'class' => 'fixed-width-xxl',
+                    'disabled' => true,
                     'options' => array(
                         'query' => $encryption_array,
                         'id' => 'id_option',
@@ -347,28 +433,32 @@ class LtcKomfortkasse extends Module
                     'label' => $this->l('Access code (encrypted)'),
                     'desc' => $this->l('Encrypted access code. Do not change! Is set automatically by komfortkasse'),
                     'name' => Komfortkasse_Config::accesscode,
-                    'class' => 'fixed-width-xxl'
+                    'class' => 'fixed-width-xxl',
+                    'readonly' => true
                 ),
                 array(
                     'type' => 'text',
                     'label' => $this->l('API Key'),
                     'desc' => $this->l('Key for accessing the API. Do not change! Is set automatically by komfortkasse'),
                     'name' => Komfortkasse_Config::apikey,
-                    'class' => 'fixed-width-xxl'
+                    'class' => 'fixed-width-xxl',
+                    'readonly' => true
                 ),
                 array(
                     'type' => 'text',
                     'label' => $this->l('Public key'),
                     'desc' => $this->l('Key for encrypting data that is sent to komfortkasse. Do not change! Is set automatically by komfortkasse'),
                     'name' => Komfortkasse_Config::publickey,
-                    'class' => 'fixed-width-xxl'
+                    'class' => 'fixed-width-xxl',
+                    'readonly' => true
                 ),
                 array(
                     'type' => 'text',
                     'label' => $this->l('Private key'),
                     'desc' => $this->l('Key for decrypting data that is received from komfortkasse. Do not change! Is set automatically by komfortkasse'),
                     'name' => Komfortkasse_Config::privatekey,
-                    'class' => 'fixed-width-xxl'
+                    'class' => 'fixed-width-xxl',
+                    'readonly' => true
                 )
             ),
             'submit' => array(
@@ -438,7 +528,7 @@ class LtcKomfortkasse extends Module
             Shop::setContext(Shop::CONTEXT_ALL);
         }
 
-        if (! parent::install() || ! $this->registerHook('actionOrderStatusPostUpdate') || ! Configuration::updateValue(Komfortkasse_Config::ordernumbers, 'number') || ! Configuration::updateValue(Komfortkasse_Config::activate_export, true) || ! Configuration::updateValue(Komfortkasse_Config::activate_update, true) || ! Configuration::updateValue(Komfortkasse_Config::payment_methods, 'bankwire') || ! Configuration::updateValue(Komfortkasse_Config::status_open, '10') || ! Configuration::updateValue(Komfortkasse_Config::status_paid, '2') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled, '6') || ! Configuration::updateValue(Komfortkasse_Config::payment_methods_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::status_open_invoice, '4') || ! Configuration::updateValue(Komfortkasse_Config::status_paid_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::payment_methods_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::status_open_cod, '4') || ! Configuration::updateValue(Komfortkasse_Config::status_paid_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::encryption, '') || ! Configuration::updateValue(Komfortkasse_Config::accesscode, '') || ! Configuration::updateValue(Komfortkasse_Config::apikey, '') || ! Configuration::updateValue(Komfortkasse_Config::publickey, '') || ! Configuration::updateValue(Komfortkasse_Config::privatekey, '')) {
+        if (! parent::install() || ! $this->registerHook('actionOrderStatusPostUpdate') || ! Configuration::updateValue(Komfortkasse_Config::ordernumbers, 'number') || ! Configuration::updateValue(Komfortkasse_Config::activate_export, true) || ! Configuration::updateValue(Komfortkasse_Config::activate_update, true) || ! Configuration::updateValue(Komfortkasse_Config::payment_methods, 'ps_wirepayment') || ! Configuration::updateValue(Komfortkasse_Config::status_open, '10') || ! Configuration::updateValue(Komfortkasse_Config::status_paid, '2') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled, '6') || ! Configuration::updateValue(Komfortkasse_Config::payment_methods_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::status_open_invoice, '4') || ! Configuration::updateValue(Komfortkasse_Config::status_paid_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled_invoice, '') || ! Configuration::updateValue(Komfortkasse_Config::payment_methods_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::status_open_cod, '4') || ! Configuration::updateValue(Komfortkasse_Config::status_paid_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::status_cancelled_cod, '') || ! Configuration::updateValue(Komfortkasse_Config::encryption, '') || ! Configuration::updateValue(Komfortkasse_Config::accesscode, '') || ! Configuration::updateValue(Komfortkasse_Config::apikey, '') || ! Configuration::updateValue(Komfortkasse_Config::publickey, '') || ! Configuration::updateValue(Komfortkasse_Config::privatekey, '')) {
             return false;
         } else {
             return true;
@@ -453,7 +543,7 @@ class LtcKomfortkasse extends Module
             Shop::setContext(Shop::CONTEXT_ALL);
         }
 
-        if (! parent::uninstall() || ! Configuration::deleteByName(Komfortkasse_Config::ordernumbers) || ! Configuration::deleteByName(Komfortkasse_Config::activate_export) || ! Configuration::deleteByName(Komfortkasse_Config::activate_update) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods) || ! Configuration::deleteByName(Komfortkasse_Config::status_open) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_open_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_open_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled_cod) || ! Configuration::deleteByName(Komfortkasse_Config::encryption) || ! Configuration::deleteByName(Komfortkasse_Config::accesscode) || ! Configuration::deleteByName(Komfortkasse_Config::apikey) || ! Configuration::deleteByName(Komfortkasse_Config::publickey) || ! Configuration::deleteByName(Komfortkasse_Config::privatekey)) {
+        if (! parent::uninstall() || ! Configuration::deleteByName(Komfortkasse_Config::ordernumbers) || ! Configuration::deleteByName(Komfortkasse_Config::activate_export) || ! Configuration::deleteByName(Komfortkasse_Config::activate_update) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods) || ! Configuration::deleteByName(Komfortkasse_Config::status_open) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_open_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled_invoice) || ! Configuration::deleteByName(Komfortkasse_Config::payment_methods_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_open_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_paid_cod) || ! Configuration::deleteByName(Komfortkasse_Config::status_cancelled_cod) || ! Configuration::deleteByName(Komfortkasse_Config::encryption) || ! Configuration::deleteByName(Komfortkasse_Config::accesscode) || ! Configuration::deleteByName(Komfortkasse_Config::apikey) || ! Configuration::deleteByName(Komfortkasse_Config::publickey) || ! Configuration::deleteByName(Komfortkasse_Config::privatekey) || ! Configuration::deleteByName(Komfortkasse_Config::pairingtoken_hash) || ! Configuration::deleteByName(Komfortkasse_Config::pairingtoken_expires)) {
             return false;
         } else {
             return true;

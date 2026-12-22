@@ -44,7 +44,8 @@ Komfortkasse versendet außerdem Zahlungserinnerungen an Käufer, behandelt Teil
 - **Rechnungs-PDF bereitstellen:** Komfortkasse kann die Rechnung einer Bestellung als PDF aus PrestaShop abrufen.
 - **Vorhandene Zahlungsmodule nutzen:** Das Modul arbeitet mit den aktiven Zahlungsmodulen des Shops, z. B. „Banküberweisung“ für Vorkasse. Es fügt im Checkout keine eigene Zahlungsart hinzu.
 - **Verschlüsselte Übertragung:** Das Modul überträgt die Daten verschlüsselt, bevorzugt mit OpenSSL. Verschlüsselung, Zugriffscode und Schlüssel setzt Komfortkasse beim Verbinden des Shops automatisch.
-- **Multistore:** Zugriffscode, Schlüssel und Einstellungen lassen sich je Shop einer PrestaShop-Multistore-Installation hinterlegen. Das Modul liest die Einstellungen passend zum Shop der jeweiligen Bestellung.
+- **Verbinden aus dem Back Office:** Die Verbindung startet mit einem Klick auf „Mit Komfortkasse verbinden“ in den Moduleinstellungen. Das Modul erzeugt dabei ein Einmal-Token, das 60 Minuten gilt, und übergibt es mit der Shop-URL an Komfortkasse. So kann nur jemand mit Zugang zum Back Office den Shop verbinden.
+- **Multistore:** Die Einstellungen lassen sich je Shop einer PrestaShop-Multistore-Installation festlegen. Das Modul liest die offenen Bestellungen aller Shops aus und wendet je Bestellung die Einstellungen ihres Shops an. Die Verbindung zu Komfortkasse gilt für die ganze Installation: Zugriffscode, API-Key und Schlüssel speichert das Modul beim Verbinden für alle Shops gemeinsam und entfernt dabei abweichende Verbindungsdaten einzelner Shops oder Shopgruppen. Komfortkasse ruft das Modul über die Adresse des Standard-Shops auf.
 
 ## Voraussetzungen
 
@@ -53,6 +54,7 @@ Komfortkasse versendet außerdem Zahlungserinnerungen an Käufer, behandelt Teil
 - Ein Bankkonto, das Sie mit Komfortkasse verbinden ([unterstützte Banken](https://komfortkasse.eu/banken/)), oder ein integriertes Bankkonto von Komfortkasse
 - Ein aktives Zahlungsmodul je genutzter Zahlungsart, für Vorkasse in der Regel „Banküberweisung“. Für Kauf auf Rechnung bringt PrestaShop standardmäßig kein Zahlungsmodul mit; dafür ist ein zusätzliches Modul nötig.
 - Empfohlen: PHP mit den Erweiterungen OpenSSL und cURL, für die Verschlüsselung und für die Echtzeit-Übertragung per HTTPS
+- Die Adresse `<Shop-URL>/modules/ltckomfortkasse/lib/callback.php` muss für Komfortkasse aus dem Internet erreichbar sein, zum Verbinden per HTTPS mit gültigem Zertifikat und ohne Weiterleitung. Maßgeblich ist die SSL-Domain des Standard-Shops; SSL muss in PrestaShop aktiviert sein (Shop-Parameter → Allgemein).
 
 ## Installation in PrestaShop
 
@@ -60,7 +62,7 @@ Die Installation besteht aus vier Schritten: Modul installieren, Zahlungsarten u
 
 1. **Modul installieren:** Das Modul im [PrestaShop Addons Marketplace](https://addons.prestashop.com/de/andere-zahlungsmethoden/21967-zahlung-per-uberweisung-automatisieren-mit-komfortkasse.html) beziehen oder kostenlos als ZIP-Datei über die [Landingpage](https://komfortkasse.eu/shopsysteme/prestashop/) herunterladen und im PrestaShop Back Office unter „Module“ hochladen. Dort nach „Komfortkasse“ suchen und „Installieren“ wählen. Beim direkt von Komfortkasse heruntergeladenen Modul die Warnung bestätigen, dass PrestaShop das Modul nicht verifizieren kann. Nach der Installation öffnet PrestaShop die Einstellungen des Moduls.
 2. **Einstellungen festlegen:** „Export Bestellungen“ und „Update von Bestellungen“ müssen aktiv sein. Je Zahlungsart wählen Sie die relevanten Zahlungsmodule, die Status für offene Bestellungen und die Status, die das Modul bei Zahlungseingang bzw. ausbleibender Zahlung setzt. Für Rechnung und Nachnahme legen Sie in PrestaShop vorher zwei zusätzliche Bestellstatus an, einen für versendete und bezahlte und einen für versendete, aber nicht bezahlte Bestellungen; eine Standardinstallation von PrestaShop hat solche Status nicht.
-3. **Shop verbinden:** Im Komfortkasse-Händlerbereich PrestaShop als Shopsystem wählen, die URL des Shops eintragen und speichern. Danach im Aktionsmenü ≡ die Aktion „Verbindung herstellen“ wählen. Verschlüsselung, Zugriffscode, API-Schlüssel sowie öffentlichen und privaten Schlüssel setzt Komfortkasse dabei automatisch; diese Felder in den Moduleinstellungen nicht ändern.
+3. **Shop verbinden:** In den Moduleinstellungen oben im Bereich „Verbindung“ auf „Mit Komfortkasse verbinden“ klicken. Es öffnet sich der Komfortkasse-Händlerbereich. Dort melden Sie sich an oder registrieren sich und bestätigen die Verbindung; Shop-URL und Shopsystem sind schon ausgefüllt. Verschlüsselung, Zugriffscode, API-Schlüssel sowie öffentlichen und privaten Schlüssel setzt Komfortkasse dabei automatisch; die Moduleinstellungen zeigen diese Felder nur an, beim Speichern bleiben sie unverändert.
 4. **Versand der Bankverbindung anpassen:** Im Normalfall erhalten Ihre Kunden die Zahlungsinformationen direkt von Komfortkasse. Ersetzen Sie deshalb in den Einstellungen des Zahlungsmoduls „Banküberweisung“ (Module → Zahlung) die Bankverbindung durch einen Hinweis, z. B. „Sie erhalten die Bankverbindung in einer weiteren E-Mail“. Sollen die Zahlungsinformationen weiterhin aus dem Shop kommen, entfällt dieser Schritt.
 
 Ausführliche Anleitung mit Screenshots: [PrestaShop-Anleitung](https://komfortkasse.freshdesk.com/support/solutions/articles/14000138236). Die allgemeine Einrichtung beschreibt [Erste Schritte: Einrichtung und Verbindung zum Shop](https://komfortkasse.freshdesk.com/support/solutions/articles/14000114082).
@@ -70,6 +72,14 @@ Ausführliche Anleitung mit Screenshots: [PrestaShop-Anleitung](https://komfortk
 Ein Update der kostenlosen ZIP-Version installieren Sie auf demselben Weg wie das Modul selbst: Die neue ZIP-Datei von der [Landingpage](https://komfortkasse.eu/shopsysteme/prestashop/) im Back Office unter „Module“ hochladen. Die Einstellungen bleiben erhalten; ändert sich ihr Format, passen die Upgrade-Skripte im Ordner `upgrade/` sie an.
 
 ## Häufige Fragen
+
+### Wie verbinde ich den PrestaShop-Shop neu mit Komfortkasse?
+
+Klicken Sie in den Moduleinstellungen im Bereich „Verbindung“ auf „Neu verbinden“ und bestätigen Sie die Verbindung in Komfortkasse. Zugriffscode, API-Key und Schlüssel trägt Komfortkasse dabei selbst neu ein. Das gilt auch, wenn der Shop zu einem anderen Komfortkasse-Account wechselt.
+
+### Was bedeutet „Pairing token missing!“ beim Verbinden?
+
+Der Shop ist noch nicht verbunden, und das Verbinden wurde nicht im Back Office von PrestaShop gestartet. Klicken Sie dort in den Moduleinstellungen auf „Mit Komfortkasse verbinden“. Meldet das Modul „Pairing token invalid or expired!“, ist das Einmal-Token abgelaufen oder schon benutzt; klicken Sie dann einfach noch einmal.
 
 ### Was kostet das Komfortkasse-Modul für PrestaShop?
 
@@ -97,7 +107,7 @@ Im PrestaShop Addons Marketplace heißt das Modul „Zahlung per Überweisung au
 
 ### Müssen für das Modul Dateien von PrestaShop geändert werden?
 
-Nein. Das Komfortkasse-Modul liegt vollständig im Ordner `modules/ltckomfortkasse`, verwendet keine Overrides und bindet sich über den PrestaShop-Hook `actionOrderStatusPostUpdate` ein. Komfortkasse ruft die Bestellungen über `modules/ltckomfortkasse/lib/callback.php` ab; diese Datei nimmt nur festgelegte Aktionen mit gültigem Zugriffscode an. Die übrigen PHP-Dateien des Moduls sind per `.htaccess` gegen direkten Aufruf gesperrt (Apache).
+Nein. Das Komfortkasse-Modul liegt vollständig im Ordner `modules/ltckomfortkasse`, verwendet keine Overrides und bindet sich über den PrestaShop-Hook `actionOrderStatusPostUpdate` ein. Komfortkasse ruft die Bestellungen über `modules/ltckomfortkasse/lib/callback.php` ab; diese Datei nimmt nur festgelegte Aktionen mit gültigem Zugriffscode an. Neue Verbindungsdaten nimmt sie beim Verbinden (`init`) nur mit einem gültigen Einmal-Token an, das im Back Office erzeugt wurde; ohne Token akzeptiert sie nur den bereits gespeicherten Zugriffscode. Den Zugriffscode speichert das Modul nur als MD5-Hash, das Token nur als SHA-256-Hash. Fehlermeldungen enthalten keine gespeicherten Werte. Die übrigen PHP-Dateien des Moduls sind per `.htaccess` gegen direkten Aufruf gesperrt (Apache).
 
 ### Gibt es Komfortkasse auch für andere Shopsysteme?
 
@@ -113,4 +123,4 @@ Fragen zur Einrichtung beantworten die [Hilfe-Seiten](https://komfortkasse.fresh
 
 The module supports PrestaShop 1.7 or later. It does not add a payment method to the checkout; it works with the shop's existing payment modules (e.g. bank wire). The module is free of charge when downloaded from the landing page or this repository; on the PrestaShop Addons Marketplace it is a paid listing that includes starting credit for Komfortkasse. Komfortkasse itself is a paid service ([pricing](https://komfortkasse.eu/preise/)).
 
-Installation: install the module in the PrestaShop back office under "Modules", enable "Export orders" and "Update order status", select the payment modules and order statuses for prepayment, invoice and cash on delivery, then connect the shop in your Komfortkasse account. More information: [Komfortkasse for PrestaShop](https://komfortkasse.eu/shopsysteme/prestashop/) · [Installation guide (English)](https://komfortkasse.freshdesk.com/support/solutions/articles/14000152617)
+Installation: install the module in the PrestaShop back office under "Modules", enable "Export orders" and "Update order status", select the payment modules and order statuses for prepayment, invoice and cash on delivery, then click "Connect with Komfortkasse" at the top of the module settings. Log in to your Komfortkasse account and confirm the connection. The shop needs SSL enabled in PrestaShop and a valid certificate; on a multistore installation, one connection covers all shops. More information: [Komfortkasse for PrestaShop](https://komfortkasse.eu/shopsysteme/prestashop/) · [Installation guide (English)](https://komfortkasse.freshdesk.com/support/solutions/articles/14000152617)
